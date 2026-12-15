@@ -109,7 +109,7 @@ function Add-EffortColumns([System.Collections.IDictionary]$row, $entries) {
                                     ForEach-Object { if ($_.nivel_razonamiento) { "$($_.modelo_ia):$($_.nivel_razonamiento)" } else { $_.modelo_ia } } |
                                     Select-Object -Unique) -join ';')
     $row['sesiones']           = $entries.Count
-    $row['sesiones_sin_horas'] = @($entries | Where-Object { [string]::IsNullOrWhiteSpace($_.horas_humano) }).Count
+    $row['sesiones_sin_horas'] = @($entries | Where-Object { $_ -and [string]::IsNullOrWhiteSpace($_.horas_humano) }).Count
 }
 
 # --- Esfuerzo registrado ---------------------------------------------------

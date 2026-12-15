@@ -77,6 +77,15 @@ function New-Project([string]$name, [object[]]$features) {
     $config | ConvertTo-Json -Depth 5 | Set-Content metricas/config.json -Encoding UTF8
     Commit 'chore: metricas'
 
+    $collectionOutput = Invoke-Kit 'recolectar.ps1' 3>&1 | Out-String
+    $emptySessionSummary = Import-Csv (Join-Path $repo 'metricas/salidas/resumen-proyecto.csv')
+    Assert-Equal $emptySessionSummary.sesiones 0 'sesiones sin registros'
+    Assert-Equal $emptySessionSummary.sesiones_sin_horas 0 'sesiones sin horas sin registros'
+    if ($collectionOutput -match 'sesiones del registro no tienen horas_humano') {
+        Write-Host 'FALLA  recolectar advirtio sesiones ausentes como si no tuvieran horas' -ForegroundColor Red
+        $failures++
+    }
+
     Invoke-Kit 'sesion.ps1' iniciar -Fase vision -Herramienta claude-code -ModeloIA claude-opus-5-5 -NivelRazonamiento medium | Out-Null
     Invoke-Kit 'sesion.ps1' cerrar -Actividad 'Vision' -Horas 2 | Out-Null
 
