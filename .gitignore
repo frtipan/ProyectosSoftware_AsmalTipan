@@ -1,0 +1,24 @@
+node_modules/
+dist/
+build/
+*.log
+*.tsbuildinfo
+.env*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+frontend/public/cesium/*
+!frontend/public/cesium/README.txt
+
+# speckit-metricas: estado de sesion local y salidas regenerables
+metricas/.sesion-activa.json
+metricas/.ultima-actividad
+metricas/salidas/

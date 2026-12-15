@@ -1,0 +1,166 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  color: #e7eef8;
+  background: #07111f;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.campus-page {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at 10% 0%, #173457 0, transparent 34rem),
+    #07111f;
+}
+
+.app-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem) clamp(1rem, 4vw, 2rem);
+}
+
+.eyebrow {
+  color: #63d7c2;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  margin: 0 0 0.4rem;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  margin-bottom: 0;
+}
+
+h2 {
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+
+.scope-badge {
+  border: 1px solid #2d536d;
+  border-radius: 999px;
+  color: #a9c4d8;
+  font-size: 0.8rem;
+  padding: 0.5rem 0.8rem;
+}
+
+.compatibility-warning {
+  background: #5b321c;
+  border: 1px solid #d18b4b;
+  margin: 0 2rem 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.campus-content {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr);
+  min-height: 0;
+  padding: 0 clamp(1rem, 4vw, 2rem) clamp(1rem, 4vw, 2rem);
+}
+
+.information-panel {
+  align-self: start;
+  background: #0d1d30;
+  border: 1px solid #1e3b55;
+  border-radius: 1rem;
+  color: #b6cadb;
+  line-height: 1.55;
+  padding: 1.3rem;
+}
+
+.information-panel h2 {
+  color: #f2f7fb;
+}
+
+.information-panel ul {
+  padding-left: 1.2rem;
+}
+
+.viewer-shell {
+  min-height: 0;
+  position: relative;
+}
+
+.cesium-viewer {
+  border: 1px solid #1e3b55;
+  border-radius: 1rem;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.viewer-status {
+  background: rgb(7 17 31 / 86%);
+  border: 1px solid #2d536d;
+  border-radius: 0.5rem;
+  bottom: 1rem;
+  color: #c8d9e7;
+  font-size: 0.8rem;
+  left: 1rem;
+  padding: 0.55rem 0.75rem;
+  position: absolute;
+}
+
+@media (max-width: 800px) {
+  .campus-page {
+    display: block;
+    overflow: auto;
+  }
+
+  .app-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .campus-content {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto clamp(22rem, 62dvh, 38rem);
+    min-height: auto;
+    padding: 0 1rem 1rem;
+  }
+
+  .compatibility-warning {
+    margin-inline: 1rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .campus-content {
+    grid-template-rows: auto 55dvh;
+  }
+
+  .information-panel {
+    padding: 1rem;
+  }
+
+  .information-panel ul {
+    margin-bottom: 0;
+  }
+}

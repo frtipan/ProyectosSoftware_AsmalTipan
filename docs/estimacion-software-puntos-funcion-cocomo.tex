@@ -1,0 +1,602 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\geometry{margin=2.3cm}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.2}
+\setlist[enumerate]{leftmargin=*,itemsep=0.35em}
+\setlist[itemize]{leftmargin=*,itemsep=0.2em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  pdftitle={Estimación de software: Puntos de Función y COCOMO II},
+  pdfsubject={Gemelo Digital ESPE}
+}
+
+\title{\textbf{Estimación de software}\\
+\large Puntos de Función y COCOMO II}
+\author{Plataforma de Gemelo Digital para Respuesta ante Desastres\\
+Campus de la ESPE}
+\date{30 de noviembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\textbf{Estado:} estimación preliminar de orden de magnitud (ROM); validar con
+usuarios, arquitectura y equipo antes de usarla como presupuesto o compromiso
+contractual.
+\end{center}
+
+\tableofcontents
+\newpage
+
+\section{Resumen ejecutivo}
+
+La estimación cubre la \textbf{plataforma completa descrita en los requisitos},
+no solo el visor 3D que existe en la primera iteración. El conteo funcional
+preliminar produce \textbf{184 Puntos de Función sin ajustar (PFSA)} y
+\textbf{196,88 Puntos de Función ajustados (PFA)}, redondeados a 197. Para
+COCOMO II se adopta provisionalmente una conversión de 50 líneas fuente por
+Punto de Función, es decir, \textbf{9,844 KSLOC}.
+
+\begin{longtable}{@{}L{0.62\textwidth}L{0.30\textwidth}@{}}
+\toprule
+\textbf{Indicador} & \textbf{Estimación}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Indicador} & \textbf{Estimación}\\
+\midrule
+\endhead
+Puntos de Función sin ajustar & 184 PFSA\\
+Factor de ajuste & 1,07\\
+Puntos de Función ajustados & 196,88 $\approx$ \textbf{197 PFA}\\
+Tamaño para COCOMO II & \textbf{9,844 KSLOC}\\
+Esfuerzo COCOMO II base & \textbf{40,03 persona-mes}\\
+Calendario COCOMO II base & \textbf{12,24 meses}\\
+Personal promedio implícito & \textbf{3,27 personas}\\
+Productividad implícita & \textbf{0,246 KSLOC/persona-mes}\\
+Esfuerzo con reserva de planificación del 15\% & \textbf{46,03 persona-mes}\\
+\bottomrule
+\end{longtable}
+
+El 15\% es una reserva provisional de planificación, no un factor de costo
+derivado de mediciones del equipo. No debe confundirse con el EAF obtenido al
+calificar los multiplicadores de esfuerzo de COCOMO II.
+
+\section{Alcance y fuentes}
+
+El límite de la aplicación comprende el visor/campus y GIS, fuentes y
+telemetría, simulaciones, rutas, alertas, decisiones, reportes, seguridad,
+persistencia y auditoría. El alcance se deriva de la especificación, el modelo
+de datos y los contratos disponibles:
+
+\begin{itemize}
+  \item \href{../specs/004-gemelo-digital-plataforma/spec.md}{Especificación funcional y no funcional}
+  \item \href{../specs/004-gemelo-digital-plataforma/data-model.md}{Modelo de datos}
+  \item \href{../specs/004-gemelo-digital-plataforma/contracts/api-openapi.md}{Contrato REST y WebSocket}
+  \item \href{../specs/004-gemelo-digital-plataforma/contracts/mqtt-telemetry.md}{Contrato MQTT}
+  \item \href{../specs/004-gemelo-digital-plataforma/plan.md}{Plan técnico y arquitectura}
+  \item \href{../specs/004-gemelo-digital-plataforma/auditoria-cobertura-iteracion-1.md}{Auditoría de cobertura de la Iteración 1}
+\end{itemize}
+
+La auditoría de la Iteración 1 reporta un visor demostrativo parcial y deja
+pendientes backend, GIS persistido, telemetría, simulaciones, rutas y otras
+funciones. Por ello, los 197 PFA representan el \textbf{producto previsto al
+completar el alcance funcional}, no el tamaño implementado actualmente ni el
+esfuerzo restante desde hoy. No se estimó el esfuerzo ya incurrido porque no hay
+un registro verificable de horas/persona-mes.
+
+\section{Estimación por Puntos de Función}
+
+\subsection{Convención}
+
+Se sigue la secuencia del blueprint de la unidad: delimitar la aplicación,
+identificar archivos lógicos, contar transacciones, calcular PFSA y aplicar el
+factor de ajuste. Se aplica el conteo tradicional de tipos de función IFPUG:
+
+\begin{itemize}
+  \item \textbf{ILF:} archivo lógico interno mantenido por la aplicación.
+  \item \textbf{EIF:} archivo lógico externo consultado, pero mantenido fuera del límite.
+  \item \textbf{EI:} entrada externa que mantiene datos o inicia un proceso.
+  \item \textbf{EO:} salida externa con cálculo, transformación o datos derivados.
+  \item \textbf{EQ:} consulta externa de recuperación sin cálculo derivado significativo.
+\end{itemize}
+
+Pesos estándar usados para complejidad baja, media y alta:
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Tipo} & \textbf{Baja} & \textbf{Media} & \textbf{Alta}\\
+\midrule
+ILF & 7 & 10 & 15\\
+EIF & 5 & 7 & 10\\
+EI & 3 & 4 & 6\\
+EO & 4 & 5 & 7\\
+EQ & 3 & 4 & 6\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Las matrices siguientes determinan la complejidad usada en el inventario.
+
+\textbf{ILF/EIF:}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{RET / DET} & \textbf{1--19} & \textbf{20--50} & \textbf{$>$50}\\
+\midrule
+1 RET & Baja & Baja & Media\\
+2--5 RET & Baja & Media & Alta\\
+6+ RET & Media & Alta & Alta\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{EI:}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{FTR / DET} & \textbf{1--4} & \textbf{5--15} & \textbf{$>$15}\\
+\midrule
+0--1 FTR & Baja & Baja & Media\\
+2 FTR & Baja & Media & Alta\\
+3+ FTR & Media & Alta & Alta\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{EO/EQ:}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{FTR / DET} & \textbf{1--5} & \textbf{6--19} & \textbf{$>$19}\\
+\midrule
+0--1 FTR & Baja & Baja & Media\\
+2--3 FTR & Baja & Media & Alta\\
+4+ FTR & Media & Alta & Alta\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La especificación no contiene pantallas finales ni un catálogo completo de
+campos por transacción. Los DET/FTR siguientes se estiman a partir del modelo de
+datos y los contratos; deben confirmarse con usuarios y diseño de interfaces.
+Se aplica la matriz de complejidad por DET/RET y DET/FTR, en lugar de asignar
+una complejidad media uniforme.
+
+\subsection{Conteo de funciones}
+
+\subsubsection{Archivos lógicos: ILF y EIF}
+
+Se considera un RET por grupo lógico porque el modelo no especifica subgrupos
+de registro reconocibles para el usuario. Cada atributo documentado se cuenta
+como un DET; geometrías, propiedades JSON y colecciones se cuentan
+provisionalmente como un DET cada una, ya que sus subcampos no están definidos.
+Cada fila tiene de 7 a 13 DET; con 1 RET corresponde complejidad baja (7 PF por
+ILF).
+
+\begin{longtable}{@{}L{0.39\textwidth}C{0.14\textwidth}C{0.09\textwidth}L{0.16\textwidth}C{0.08\textwidth}@{}}
+\toprule
+\textbf{Grupo lógico interno (ILF)} & \textbf{DET estimados} & \textbf{RET} & \textbf{Complejidad} & \textbf{PF}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Grupo lógico interno (ILF)} & \textbf{DET estimados} & \textbf{RET} & \textbf{Complejidad} & \textbf{PF}\\
+\midrule
+\endhead
+\texttt{CampusElement} & 7 & 1 & Baja & 7\\
+\texttt{GeospatialLayer} & 8 & 1 & Baja & 7\\
+\texttt{SensorSource} & 9 & 1 & Baja & 7\\
+\texttt{TelemetryMessage} & 12 & 1 & Baja & 7\\
+\texttt{DisasterScenario} & 9 & 1 & Baja & 7\\
+\texttt{Impact} & 8 & 1 & Baja & 7\\
+\texttt{RouteSegment} & 10 & 1 & Baja & 7\\
+\texttt{EvacuationRoute} & 13 & 1 & Baja & 7\\
+\texttt{Alert} & 10 & 1 & Baja & 7\\
+\texttt{OperationalDecision} & 7 & 1 & Baja & 7\\
+\texttt{OperationalReport} & 9 & 1 & Baja & 7\\
+\texttt{AuditEvent} & 9 & 1 & Baja & 7\\
+\midrule
+\multicolumn{4}{r}{\textbf{Subtotal ILF}} & \textbf{84}\\
+\bottomrule
+\end{longtable}
+
+No se identifica un EIF separado en los artefactos actuales: PostGIS es la
+persistencia prevista del sistema y GeoServer publica capas sobre esos datos.
+Contar un EIF requiere confirmar que exista un grupo lógico mantenido por otro
+sistema, que la plataforma solo lea y que el usuario lo reconozca como tal.
+\textbf{Subtotal EIF: 0 PF.}
+
+\subsubsection{Transacciones: EI, EO y EQ}
+
+DET es el número estimado de campos de usuario reconocibles que cruzan la
+frontera; FTR es el número de ILF/EIF leídos o actualizados por la transacción.
+En consultas se usa la mayor complejidad entre entrada y salida. Las operaciones
+asíncronas se cuentan por resultado de negocio visible, no por cada paso
+interno del worker.
+
+\textbf{Entradas externas (EI)} --- pesos: baja 3, media 4, alta 6.
+
+\begin{longtable}{@{}L{0.44\textwidth}C{0.08\textwidth}C{0.08\textwidth}L{0.16\textwidth}C{0.06\textwidth}@{}}
+\toprule
+\textbf{EI} & \textbf{DET} & \textbf{FTR} & \textbf{Complejidad} & \textbf{PF}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{EI} & \textbf{DET} & \textbf{FTR} & \textbf{Complejidad} & \textbf{PF}\\
+\midrule
+\endhead
+Registrar/configurar fuente de telemetría & 8 & 1 & Baja & 3\\
+Recibir y validar medición MQTT & 9 & 3 & Alta & 6\\
+Recibir estado de dispositivo & 4 & 2 & Baja & 3\\
+Crear escenario de simulación & 5 & 2 & Media & 4\\
+Solicitar cálculo de ruta & 9 & 4 & Alta & 6\\
+Actualizar estado de alerta & 5 & 2 & Media & 4\\
+Registrar decisión operativa & 6 & 3 & Alta & 6\\
+Solicitar generación de reporte & 8 & 6 & Alta & 6\\
+\midrule
+\multicolumn{4}{r}{\textbf{Subtotal EI}} & \textbf{38}\\
+\bottomrule
+\end{longtable}
+
+El alta/configuración de fuentes está implícita en el caso de prueba de
+telemetría y en la entidad \texttt{SensorSource}, aunque aún no aparece como
+endpoint REST en el contrato; se debe confirmar o excluir en el conteo final.
+
+\textbf{Salidas externas (EO)} --- pesos: baja 4, media 5, alta 7.
+
+\begin{longtable}{@{}L{0.44\textwidth}C{0.08\textwidth}C{0.08\textwidth}L{0.16\textwidth}C{0.06\textwidth}@{}}
+\toprule
+\textbf{EO} & \textbf{DET} & \textbf{FTR} & \textbf{Complejidad} & \textbf{PF}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{EO} & \textbf{DET} & \textbf{FTR} & \textbf{Complejidad} & \textbf{PF}\\
+\midrule
+\endhead
+Resultado e impactos espaciales de simulación & 12 & 2 & Media & 5\\
+Ruta calculada con segmentos, seguridad y advertencias & 12 & 4 & Alta & 7\\
+Resumen operativo integrado & 12 & 6 & Alta & 7\\
+Reporte agregado de emergencia o simulacro & 24 & 6 & Alta & 7\\
+Alerta/evento derivado enviado al cliente & 8 & 3 & Media & 5\\
+\midrule
+\multicolumn{4}{r}{\textbf{Subtotal EO}} & \textbf{31}\\
+\bottomrule
+\end{longtable}
+
+\textbf{Consultas externas (EQ)} --- pesos: baja 3, media 4, alta 6.
+
+\begin{longtable}{@{}L{0.44\textwidth}C{0.08\textwidth}C{0.08\textwidth}L{0.16\textwidth}C{0.06\textwidth}@{}}
+\toprule
+\textbf{EQ} & \textbf{DET} & \textbf{FTR} & \textbf{Complejidad} & \textbf{PF}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{EQ} & \textbf{DET} & \textbf{FTR} & \textbf{Complejidad} & \textbf{PF}\\
+\midrule
+\endhead
+Consultar elementos del campus & 7 & 1 & Baja & 3\\
+Consultar capas y leyendas & 8 & 1 & Baja & 3\\
+Consultar fuentes y última medición válida & 12 & 2 & Media & 4\\
+Consultar histórico de telemetría & 10 & 2 & Media & 4\\
+Consultar estado/resultado de escenario & 8 & 2 & Media & 4\\
+Consultar ruta, estado y advertencias & 10 & 2 & Media & 4\\
+Consultar alertas activas o históricas & 8 & 1 & Baja & 3\\
+Consultar reporte generado con sus referencias & 24 & 6 & Alta & 6\\
+\midrule
+\multicolumn{4}{r}{\textbf{Subtotal EQ}} & \textbf{31}\\
+\bottomrule
+\end{longtable}
+
+Las operaciones de creación del reporte y consulta de su resultado se cuentan
+por separado: una inicia la generación y la otra recupera el reporte terminado.
+
+\subsubsection{Resumen de Puntos de Función sin ajustar}
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Tipo de función} & \textbf{Cantidad} & \textbf{PF subtotal}\\
+\midrule
+EI & 8 & 38\\
+EO & 5 & 31\\
+EQ & 8 & 31\\
+ILF & 12 & 84\\
+EIF & 0 & 0\\
+\midrule
+\textbf{Total PFSA} & \textbf{21 transacciones + 12 ILF} & \textbf{184}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Factor de ajuste (VAF)}
+
+Como cálculo inicial se califican las 14 características generales del sistema
+en una escala de influencia de 0 a 5. Las puntuaciones reflejan los requisitos
+documentados, pero deben revisarse con el equipo.
+
+\begin{longtable}{@{}L{0.78\textwidth}C{0.15\textwidth}@{}}
+\toprule
+\textbf{Característica} & \textbf{Influencia}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Característica} & \textbf{Influencia}\\
+\midrule
+\endhead
+Comunicaciones de datos & 4\\
+Procesamiento distribuido & 3\\
+Rendimiento & 4\\
+Configuración de uso intensivo & 2\\
+Tasa de transacciones & 2\\
+Entrada de datos en línea & 3\\
+Eficiencia para usuario final & 4\\
+Actualización en línea & 4\\
+Procesamiento complejo & 5\\
+Reusabilidad & 3\\
+Facilidad de instalación & 2\\
+Facilidad de operación & 3\\
+Instalaciones múltiples & 0\\
+Facilidad de cambio & 3\\
+\midrule
+\textbf{Grado total de influencia (TDI)} & \textbf{42}\\
+\bottomrule
+\end{longtable}
+
+Fórmulas:
+\[
+\begin{aligned}
+\mathrm{VAF} &= 0{,}65 + (0{,}01 \times \mathrm{TDI})
+              = 0{,}65 + 0{,}42 = 1{,}07,\\
+\mathrm{PFA} &= \mathrm{PFSA} \times \mathrm{VAF}
+              = 184 \times 1{,}07 = 196{,}88 \approx 197.
+\end{aligned}
+\]
+
+La calificación de ``instalaciones múltiples'' igual a cero parte del alcance de
+una primera versión para un campus; si se confirma operación en varios campus,
+se debe actualizar el factor.
+
+\section{Conversión a tamaño para COCOMO II}
+
+COCOMO II estima esfuerzo usando tamaño en KSLOC. El proyecto combina TypeScript
+y Python, pero las fuentes no brindan una tasa observada de líneas por Punto de
+Función. Se adopta \textbf{50 SLOC/PFA como supuesto de conversión}, no como una
+tasa universal del lenguaje:
+
+\[
+196{,}88\ \mathrm{PFA} \times
+50\ \frac{\mathrm{SLOC}}{\mathrm{PFA}}
+= 9.844\ \mathrm{SLOC}
+= 9{,}844\ \mathrm{KSLOC}.
+\]
+
+El tamaño pretende representar código propio de producción. Excluye bibliotecas
+de terceros (incluido Cesium distribuido), archivos generados, datos del campus,
+comentarios/líneas en blanco e infraestructura declarativa. Confirmar el
+criterio de inclusión de pruebas antes de medir SLOC reales y recalibrar la
+conversión con productividad histórica del equipo.
+
+\section{COCOMO II Post-Architecture}
+
+\subsection{Parámetros usados}
+
+Se usa \textbf{Post Architecture}, tal como aparece en la imagen de USC-COCOMO
+II. Para la estimación base se aplican las ecuaciones:
+
+\[
+\begin{aligned}
+\mathrm{PM}_{\text{nominal}} &= 2{,}94 \times \mathrm{KSLOC}^{E},\\
+E &= 0{,}91 + 0{,}01 \times \sum(\mathrm{SF}),\\
+\mathrm{PM}_{\text{estimado}} &= \mathrm{PM}_{\text{nominal}} \times \mathrm{EAF},\\
+\mathrm{TDEV} &= 3{,}67 \times
+  \mathrm{PM}_{\text{estimado}}^{\,0{,}28 + 0{,}2 \times (E - 0{,}91)},\\
+\mathrm{Personal\ promedio} &= \mathrm{PM}_{\text{estimado}} / \mathrm{TDEV}.
+\end{aligned}
+\]
+
+Calificaciones provisionales de los factores de escala de Post-Architecture:
+
+\begin{longtable}{@{}L{0.24\textwidth}L{0.15\textwidth}C{0.10\textwidth}L{0.43\textwidth}@{}}
+\toprule
+\textbf{Factor de escala} & \textbf{Nivel asumido} & \textbf{Valor} & \textbf{Fundamento resumido}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Factor de escala} & \textbf{Nivel asumido} & \textbf{Valor} & \textbf{Fundamento resumido}\\
+\midrule
+\endhead
+PREC --- Precedentedness & Bajo & 4,96 & Plataforma integrada nueva; el prototipo 3D no cubre el sistema completo.\\
+FLEX --- Development flexibility & Nominal & 3,04 & El alcance está especificado, sujeto a decisiones técnicas y de modelos.\\
+RESL --- Architecture/risk resolution & Bajo & 5,65 & Riesgos GIS, IoT y modelos aún requieren validación e integración.\\
+TEAM --- Team cohesion & Nominal & 3,29 & No hay evidencia suficiente para calificar la cohesión real del equipo.\\
+PMAT --- Process maturity & Bajo & 6,24 & La auditoría muestra una entrega temprana y actividades de calidad pendientes.\\
+\midrule
+\multicolumn{2}{r}{\textbf{Suma}} & \textbf{23,18} &\\
+\bottomrule
+\end{longtable}
+
+Esto produce $E = 1{,}1418$. Para el \textbf{caso base} se dejan los
+multiplicadores de esfuerzo (EM) en nivel nominal mientras no existan datos del
+equipo, herramientas, fiabilidad y restricciones operativas; por ello
+$\mathrm{EAF}=1{,}00$. Este valor no significa que todos los riesgos sean
+nominales: significa que faltan datos para asignarles una calificación
+reproducible.
+
+\subsection{Resultado base y reserva}
+
+{\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{0.28\textwidth}C{0.11\textwidth}C{0.07\textwidth}C{0.14\textwidth}C{0.13\textwidth}C{0.12\textwidth}@{}}
+\toprule
+\textbf{Escenario} & \textbf{Tamaño} & \textbf{EAF} & \textbf{Esfuerzo} & \textbf{Calendario} & \textbf{Personal promedio}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Escenario} & \textbf{Tamaño} & \textbf{EAF} & \textbf{Esfuerzo} & \textbf{Calendario} & \textbf{Personal promedio}\\
+\midrule
+\endhead
+Optimista por tamaño (-20\%) & 7,875 KSLOC & 1,00 & 31,02 PM & 11,26 meses & 2,76\\
+Más probable (base) & 9,844 KSLOC & 1,00 & \textbf{40,03 PM} & \textbf{12,24 meses} & \textbf{3,27}\\
+Pesimista por tamaño (+30\%) & 12,797 KSLOC & 1,00 & 54,01 PM & 13,49 meses & 4,00\\
+\shortstack[l]{Base más reserva\\de esfuerzo del 15\%} & 9,844 KSLOC & 1,15* & \textbf{46,03 PM} & \textbf{12,81 meses} & \textbf{3,59}\\
+\bottomrule
+\end{longtable}
+}
+
+*EAF 1,15 es una sensibilidad con la reserva de esfuerzo, no una calificación
+validada de los multiplicadores del modelo.
+
+Los casos optimista y pesimista son sensibilidad al tamaño, manteniendo iguales
+los factores de escala y el EAF; no son intervalos estadísticos ni reemplazan
+una evaluación de riesgos. La reserva se muestra aparte para no disfrazarla de
+un multiplicador de costo calibrado.
+
+La duración es la salida estadística de COCOMO, no un cronograma de iteraciones:
+no representa dependencias del plan, entregas institucionales, adquisición de
+sensores, validación de expertos ni tiempos de aprobación.
+
+\section{Cómo ingresar la estimación en USC-COCOMO II}
+
+\begin{enumerate}
+  \item Cree un proyecto nuevo y escriba
+  \texttt{Gemelo Digital ESPE - Sistema completo} en \textbf{Project Name}.
+  \item Seleccione \textbf{Post Architecture} en \textbf{Development Model}.
+  \item En \textbf{Scale Factor}, configure los niveles indicados en la tabla
+  anterior (PREC bajo, FLEX nominal, RESL bajo, TEAM nominal y PMAT bajo).
+  Verifique que la suma y el exponente sean aproximadamente \texttt{23,18} y
+  \texttt{1,1418}.
+  \item En \textbf{Parameters}, deje los multiplicadores de esfuerzo en
+  \textbf{Nominal} para reproducir el caso base hasta tener información real.
+  Confirme que el EAF sea \texttt{1,00}. No invente una calificación para lograr
+  que el resultado coincida con la reserva del 15\%.
+  \item Agregue una fila a la cuadrícula:
+\end{enumerate}
+
+\begin{center}
+\begin{tabular}{@{}L{0.34\textwidth}L{0.58\textwidth}@{}}
+\toprule
+\textbf{Campo en la pantalla} & \textbf{Valor de entrada}\\
+\midrule
+Module Name & \texttt{Plataforma Gemelo Digital ESPE}\\
+Module Size & \texttt{9.844} KSLOC\\
+Labor Rate (\$/month) & Costo mensual cargado real por persona; usar una tarifa aprobada\\
+EAF & \texttt{1.00} para el caso base, si el campo es editable; si se calcula, revisar los EM\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[resume]
+  \item La herramienta debe mostrar valores cercanos a \textbf{40,03 PM
+  nominales}, \textbf{40,03 PM estimados}, \textbf{12,24 meses},
+  \textbf{3,27 personas promedio} y \textbf{0,246 KSLOC/persona-mes} de
+  productividad. Diferencias pequeñas pueden deberse a redondeo o versión del
+  modelo.
+  \item El costo de mano de obra es
+  \texttt{PM estimados $\times$ Labor Rate}. Por ejemplo, con una tarifa
+  \textbf{solo ilustrativa} de USD 2.000/persona-mes:
+  \begin{itemize}
+    \item Caso base: \texttt{40,0268 $\times$ 2.000 $\approx$ USD 80.054}.
+    \item Con reserva del 15\%:
+    \texttt{46,0308 $\times$ 2.000 $\approx$ USD 92.062}.
+  \end{itemize}
+  \item No se dispone de una base para \textbf{INST COST}
+  (instalación/infraestructura). Déjelo en cero o vacío solo si la herramienta
+  lo permite y documente fuera del cálculo los costos de nube/servidores, GIS,
+  broker, sensores, licencias, capacitación y despliegue. No los mezcle con el
+  costo laboral.
+  \item Si se desea reflejar la reserva como escenario COCOMO, duplique el caso
+  en una estimación separada y use EAF \texttt{1,15} únicamente como sensibilidad
+  provisional. En el modelo final, reemplace ese valor por las calificaciones
+  justificadas de cada multiplicador de esfuerzo.
+  \item Para comparar con los renglones \textbf{Optimistic / Most Likely /
+  Pessimistic} del panel inferior, use como escenarios de tamaño
+  \texttt{7,875 / 9,844 / 12,797 KSLOC}, respectivamente, manteniendo EAF
+  \texttt{1,00}. Los esfuerzos y calendarios esperados son los de la tabla de
+  escenarios; si la versión del programa no permite ingresar tamaños por
+  escenario, registre esos resultados como comparación externa y no fuerce
+  valores en campos de salida calculados.
+\end{enumerate}
+
+La herramienta muestra una cuadrícula por módulo. Es posible dividir los
+9,844 KSLOC en filas de componentes, pero COCOMO aplica una potencia al tamaño
+de cada fila; por eso \textbf{la suma de módulos no necesariamente coincide con
+una única fila del proyecto completo}. Para reproducir las cifras de este
+informe, use la fila única. Use filas separadas solo cuando el equipo haya
+decidido estimar componentes independientemente y acepte esa diferencia de
+modelado.
+
+Como desglose orientativo de los mismos 9,844 KSLOC (no para sumar de nuevo al
+caso base):
+
+\begin{center}
+\begin{tabular}{@{}L{0.67\textwidth}L{0.22\textwidth}@{}}
+\toprule
+\textbf{Componente} & \textbf{Tamaño indicativo}\\
+\midrule
+Frontend y visor 3D & 1,934 KSLOC\\
+Campus y GIS & 1,231 KSLOC\\
+Telemetría e IoT & 1,362 KSLOC\\
+Simulaciones & 1,318 KSLOC\\
+Rutas de evacuación & 1,187 KSLOC\\
+Alertas, decisiones y reportes & 1,362 KSLOC\\
+API, seguridad, persistencia y auditoría & 1,450 KSLOC\\
+\midrule
+\textbf{Total} & \textbf{9,844 KSLOC}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Limitaciones y siguiente refinamiento}
+
+\begin{itemize}
+  \item Validar el límite de aplicación y los procesos de negocio con COE,
+  brigadistas, investigadores y administradores.
+  \item Validar con usuarios los DET/RET/FTR estimados y confirmar si fuente,
+  medición, escenario, impacto y auditoría son archivos lógicos separados
+  reconocibles.
+  \item Confirmar qué fuentes/capas externas se mantienen fuera del sistema y
+  revisar si corresponde contar EIF.
+  \item Recalibrar SLOC/PF con una medición de código propio del proyecto y una
+  clasificación consistente para TypeScript y Python.
+  \item Calificar cada EM de Post-Architecture con datos de confiabilidad,
+  complejidad, reutilización, restricciones de plataforma, personal,
+  experiencia, herramientas y calendario.
+  \item Reemplazar la tarifa ilustrativa por el costo mensual cargado aprobado;
+  sumar infraestructura y otros costos por separado.
+  \item Reestimar cuando se definan los modelos validados de terremoto, ceniza e
+  inundación, el dataset real, el equipo y las integraciones desplegables.
+\end{itemize}
+
+\section{Conclusión}
+
+Con los supuestos declarados, el orden de magnitud para completar la plataforma
+es \textbf{197 PFA}, aproximadamente \textbf{9,844 KSLOC} y
+\textbf{40,03 persona-mes} de esfuerzo COCOMO II base. Para planificación
+inicial puede reservarse un 15\% adicional (\textbf{46,03 persona-mes}), sujeto
+a revisión. Estas cifras son una base trazable para conversar y completar en
+USC-COCOMO II; no son una oferta de costo ni un cronograma comprometido.
+
+\end{document}

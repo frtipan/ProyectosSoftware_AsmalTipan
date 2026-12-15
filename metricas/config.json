@@ -1,0 +1,19 @@
+{
+  "proyecto": "MiProyecto",
+  "descripcion": "Plataforma web de gemelo digital para simular y gestionar la respuesta ante desastres naturales en el campus de la ESPE.",
+  "dominio": "gestión de emergencias",
+  "tipo_aplicacion": "web",
+  "metodologia": "SDD",
+  "herramienta_sdd": "GitHub Spec Kit 1.2.2",
+  "tamano_equipo": 2,
+  "moneda": "USD",
+  "costo_hora_humano": 8,
+  "horas_por_persona_mes": 152,
+  "max_horas_sesion_automatica": 4,
+  "minutos_inactividad_pausa": 30,
+  "directorio_specs": "specs",
+  "rutas_excluidas": ["specs/", "docs/", "metricas/", ".specify/", ".agents/", ".github/", ".claude/"],
+  "archivos_excluidos": "(^|/)(package-lock\\.json|pnpm-lock\\.yaml|yarn\\.lock|poetry\\.lock|Cargo\\.lock)$",
+  "extensiones_codigo": ["ts", "tsx", "js", "py", "sql", "css", "html", "json", "yml"],
+  "patron_pruebas": "(^|/)(tests?|__tests__|spec|e2e)/|[._-](test|spec)s?\\.[a-z]+\\}?$"
+}
