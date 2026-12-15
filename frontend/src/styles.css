@@ -94,12 +94,106 @@ h2 {
   padding: 1.3rem;
 }
 
-.information-panel h2 {
+.information-panel h2,
+.layer-panel h2 {
   color: #f2f7fb;
 }
 
 .information-panel ul {
   padding-left: 1.2rem;
+}
+
+.layer-panel,
+.element-details {
+  border-top: 1px solid #1e3b55;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+}
+
+.layer-panel > p,
+.element-details > p {
+  font-size: 0.9rem;
+}
+
+.layer-panel h2,
+.element-details h2 {
+  font-size: 1.05rem;
+  margin-bottom: 0.65rem;
+}
+
+.layer-list {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.layer-list label {
+  align-items: flex-start;
+  cursor: pointer;
+  display: flex;
+  gap: 0.65rem;
+}
+
+.layer-list input {
+  margin-top: 0.2rem;
+}
+
+.layer-swatch {
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 0.2rem;
+  flex: 0 0 0.9rem;
+  height: 0.9rem;
+  margin-top: 0.2rem;
+}
+
+.layer-label,
+.layer-legend {
+  display: block;
+}
+
+.layer-label {
+  color: #e7eef8;
+  font-weight: 650;
+}
+
+.layer-legend {
+  color: #91aabd;
+  font-size: 0.78rem;
+}
+
+.element-details dl {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+}
+
+.element-details dl > div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.element-details dt {
+  color: #91aabd;
+  font-size: 0.78rem;
+  text-transform: capitalize;
+}
+
+.element-details dd {
+  color: #e7eef8;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.clear-selection {
+  background: #142b40;
+  border: 1px solid #2d536d;
+  border-radius: 0.4rem;
+  color: #e7eef8;
+  cursor: pointer;
+  margin-top: 0.8rem;
+  padding: 0.45rem 0.7rem;
 }
 
 .viewer-shell {

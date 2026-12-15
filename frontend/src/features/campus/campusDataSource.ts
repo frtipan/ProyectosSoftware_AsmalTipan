@@ -5,11 +5,22 @@ import {
   PolygonHierarchy,
   Viewer,
 } from "cesium";
+import type { Entity } from "cesium";
 
-type CampusPolygon = {
+export const CAMPUS_LAYER_IDS = ["buildings", "roads", "safe-zones"] as const;
+
+export type CampusLayerId = (typeof CAMPUS_LAYER_IDS)[number];
+
+export type CampusElement = {
   id: string;
   name: string;
-  kind: "building" | "safe-zone";
+  code: string;
+  kind: "building" | "road" | "safe-zone";
+  layerId: CampusLayerId;
+  properties: Record<string, string>;
+};
+
+type CampusPolygon = CampusElement & {
   coordinates: number[];
   height: number;
   color: Color;
@@ -19,7 +30,10 @@ const CAMPUS_POLYGONS: CampusPolygon[] = [
   {
     id: "building-central",
     name: "Edificio central",
+    code: "DEMO-B01",
     kind: "building",
+    layerId: "buildings",
+    properties: { origen: "Dataset demostrativo local" },
     coordinates: [
       -78.442,
       -0.312,
@@ -36,7 +50,10 @@ const CAMPUS_POLYGONS: CampusPolygon[] = [
   {
     id: "building-laboratories",
     name: "Laboratorios",
+    code: "DEMO-B02",
     kind: "building",
+    layerId: "buildings",
+    properties: { origen: "Dataset demostrativo local" },
     coordinates: [
       -78.4407,
       -0.313,
@@ -53,7 +70,10 @@ const CAMPUS_POLYGONS: CampusPolygon[] = [
   {
     id: "safe-zone-north",
     name: "Zona segura norte",
+    code: "DEMO-ZS01",
     kind: "safe-zone",
+    layerId: "safe-zones",
+    properties: { origen: "Dataset demostrativo local" },
     coordinates: [
       -78.4423,
       -0.3105,
@@ -69,10 +89,18 @@ const CAMPUS_POLYGONS: CampusPolygon[] = [
   },
 ];
 
-const CAMPUS_ROADS = [
+const CAMPUS_ROADS: Array<
+  CampusElement & {
+    coordinates: number[];
+  }
+> = [
   {
     id: "campus-road-main",
     name: "Vía interna principal",
+    code: "DEMO-V01",
+    kind: "road",
+    layerId: "roads",
+    properties: { origen: "Dataset demostrativo local" },
     coordinates: [
       -78.443,
       -0.3137,
@@ -83,6 +111,10 @@ const CAMPUS_ROADS = [
   {
     id: "campus-road-east",
     name: "Acceso este",
+    code: "DEMO-V02",
+    kind: "road",
+    layerId: "roads",
+    properties: { origen: "Dataset demostrativo local" },
     coordinates: [
       -78.4394,
       -0.3142,
@@ -92,10 +124,22 @@ const CAMPUS_ROADS = [
   },
 ];
 
-export function addCampusDemoElements(viewer: Viewer) {
+export type CampusDemoElements = {
+  entityIdsByLayer: Record<CampusLayerId, string[]>;
+  elementsById: Map<string, CampusElement>;
+};
+
+export function addCampusDemoElements(viewer: Viewer): CampusDemoElements {
+  const entityIdsByLayer: Record<CampusLayerId, string[]> = {
+    buildings: [],
+    roads: [],
+    "safe-zones": [],
+  };
+  const elementsById = new Map<string, CampusElement>();
+
   CAMPUS_POLYGONS.forEach((element) => {
     const positions = Cartesian3.fromDegreesArray(element.coordinates);
-    const entity = viewer.entities.add({
+    viewer.entities.add({
       id: element.id,
       name: element.name,
       polygon: {
@@ -108,13 +152,14 @@ export function addCampusDemoElements(viewer: Viewer) {
         heightReference: HeightReference.CLAMP_TO_GROUND,
       },
       properties: {
+        code: element.code,
         kind: element.kind,
         name: element.name,
-        source: "dataset-demostrativo-local",
+        ...element.properties,
       },
     });
-
-    entity.description = `${element.name} · ${element.kind}`;
+    entityIdsByLayer[element.layerId].push(element.id);
+    elementsById.set(element.id, element);
   });
 
   CAMPUS_ROADS.forEach((road) => {
@@ -128,10 +173,25 @@ export function addCampusDemoElements(viewer: Viewer) {
         clampToGround: true,
       },
       properties: {
-        kind: "physical-road",
+        code: road.code,
+        kind: road.kind,
         name: road.name,
-        source: "dataset-demostrativo-local",
+        ...road.properties,
       },
     });
+    entityIdsByLayer[road.layerId].push(road.id);
+    elementsById.set(road.id, road);
   });
+
+  return { entityIdsByLayer, elementsById };
+}
+
+export function getCampusElementFromPickedEntity(
+  entity: Entity | undefined,
+  elementsById: ReadonlyMap<string, CampusElement>,
+): CampusElement | null {
+  if (!entity) {
+    return null;
+  }
+  return elementsById.get(entity.id) ?? null;
 }

@@ -4,12 +4,20 @@ import { detectWebGlSupport } from "./cesiumConfig";
 import type { WebGlSupport } from "./cesiumConfig";
 import { CampusStatus } from "./CampusStatus";
 import { CesiumViewerAdapter } from "./CesiumViewerAdapter";
+import type { CampusElement } from "./campusDataSource";
+import type { CampusLayerState } from "./campusLayerState";
 
 type CampusViewerProps = {
   onReady: (support: WebGlSupport) => void;
+  onSelect: (element: CampusElement | null) => void;
+  layerState: CampusLayerState;
 };
 
-export function CampusViewer({ onReady }: CampusViewerProps) {
+export function CampusViewer({
+  onReady,
+  onSelect,
+  layerState,
+}: CampusViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Viewer | null>(null);
   const adapterRef = useRef(new CesiumViewerAdapter());
@@ -22,14 +30,18 @@ export function CampusViewer({ onReady }: CampusViewerProps) {
       return;
     }
 
-    const viewer = adapterRef.current.mount(containerRef.current);
+    const viewer = adapterRef.current.mount(containerRef.current, onSelect);
     viewerRef.current = viewer;
 
     return () => {
       viewerRef.current = null;
       adapterRef.current.destroy();
     };
-  }, [onReady]);
+  }, [onReady, onSelect]);
+
+  useEffect(() => {
+    adapterRef.current.setLayerVisibility(layerState);
+  }, [layerState]);
 
   return (
     <div className="viewer-shell">
