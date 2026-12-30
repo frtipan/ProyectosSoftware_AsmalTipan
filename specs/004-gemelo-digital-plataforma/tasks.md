@@ -66,7 +66,7 @@ sus datos; la navegación básica continúa si una capa auxiliar no está dispon
 - [ ] T014 [P] [US1] Crear pruebas unitarias de transformación CRS en `backend/tests/unit/test_spatial.py` para coordenadas institucionales y salida GeoJSON EPSG:4326
 - [ ] T015 [P] [US1] Crear prueba de contrato para `GET /api/v1/campus/elements` en `backend/tests/contract/test_campus_elements_api.py`, verificando `FeatureCollection`, propiedades identificables y respuesta de viewport acotada
 - [ ] T016 [P] [US1] Crear prueba de integración PostGIS para consulta de elementos por viewport en `backend/tests/integration/test_campus_elements_query.py`, verificando que solo devuelve elementos activos y visibles dentro de la extensión solicitada
-- [ ] T017 [P] [US1] Crear pruebas unitarias del catálogo y del estado de visibilidad en `frontend/tests/unit/campusLayerState.test.ts`
+- [X] T017 [P] [US1] Crear pruebas unitarias del catálogo y del estado de visibilidad en `frontend/tests/unit/campusLayerState.test.ts`
 - [ ] T018 [P] [US1] Crear pruebas de navegador para inicialización Cesium, navegación, selección de edificio y consulta de propiedades en `frontend/tests/browser/campusNavigation.spec.ts`
 - [ ] T019 [P] [US1] Crear pruebas de navegador para activar dos fuentes de infraestructura, desactivar una y conservar la otra, además de mostrar error explícito cuando una fuente no carga, en `frontend/tests/browser/campusInfrastructureLayers.spec.ts`
 - [ ] T020 [P] [US1] Crear prueba de navegador para WebGL/WebGL2 no disponible en `frontend/tests/browser/campusUnsupportedWebgl.spec.ts`, verificando aviso de incompatibilidad y disponibilidad de funciones no 3D cuando sea posible
@@ -80,9 +80,9 @@ sus datos; la navegación básica continúa si una capa auxiliar no está dispon
 - [ ] T025 [US1] Implementar el cliente typed de elementos del campus en `frontend/src/features/campus/campusApi.ts`, incluyendo estados de carga, vacío y error
 - [X] T026 [US1] Implementar el adaptador del ciclo de vida Cesium en `frontend/src/features/campus/CesiumViewerAdapter.ts`, evitando recrear el viewer en cada render y liberando recursos al desmontar
 - [X] T027 [US1] Implementar la vista 3D y controles de acercamiento, rotación e inclinación en `frontend/src/features/campus/CampusViewer.tsx`
-- [ ] T028 [US1] Implementar la carga de geometría estática del campus y la selección de elementos en `frontend/src/features/campus/campusDataSource.ts`, mostrando nombre, tipo, código y propiedades
+- [X] T028 [US1] Implementar la carga de geometría estática del campus y la selección de elementos en `frontend/src/features/campus/campusDataSource.ts`, mostrando nombre, tipo, código y propiedades
 - [ ] T029 [US1] Implementar el catálogo de infraestructura, leyendas, visibilidad independiente y estados de carga/error en `frontend/src/features/campus/InfrastructureLayerPanel.tsx` y `frontend/src/features/campus/campusLayerState.ts`
-- [ ] T030 [US1] Integrar `CampusViewer`, `InfrastructureLayerPanel` y el estado de selección en `frontend/src/app/App.tsx` y `frontend/src/features/campus/CampusPage.tsx`
+- [X] T030 [US1] Integrar `CampusViewer`, `InfrastructureLayerPanel` y el estado de selección en `frontend/src/app/App.tsx` y `frontend/src/features/campus/CampusPage.tsx`
 - [ ] T031 [US1] Implementar manejo visible de navegador no compatible, fallo de GeoServer y fallo de consulta sin ocultar la causa en `frontend/src/features/campus/CampusStatus.tsx`
 - [ ] T032 [US1] Ejecutar las pruebas de US1 y corregir las implementaciones hasta que pasen `backend/tests/unit/test_campus_schema.py`, `backend/tests/contract/test_campus_elements_api.py`, `frontend/tests/unit/campusLayerState.test.ts` y `frontend/tests/browser/campusNavigation.spec.ts`
 

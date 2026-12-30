@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Viewer } from "cesium";
 import { detectWebGlSupport } from "./cesiumConfig";
 import type { WebGlSupport } from "./cesiumConfig";
@@ -21,22 +21,35 @@ export function CampusViewer({
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Viewer | null>(null);
   const adapterRef = useRef(new CesiumViewerAdapter());
+  const [support, setSupport] = useState<WebGlSupport | null>(null);
+  const [initializationError, setInitializationError] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
-    const support = detectWebGlSupport();
-    onReady(support);
+    const detectedSupport = detectWebGlSupport();
+    setSupport(detectedSupport);
+    onReady(detectedSupport);
 
-    if (!support.supported || !containerRef.current) {
+    if (!detectedSupport.supported || !containerRef.current) {
       return;
     }
 
-    const viewer = adapterRef.current.mount(containerRef.current, onSelect);
-    viewerRef.current = viewer;
+    try {
+      const viewer = adapterRef.current.mount(containerRef.current, onSelect);
+      viewerRef.current = viewer;
+      setInitializationError(null);
 
-    return () => {
-      viewerRef.current = null;
+      return () => {
+        viewerRef.current = null;
+        adapterRef.current.destroy();
+      };
+    } catch (error) {
       adapterRef.current.destroy();
-    };
+      const message =
+        error instanceof Error ? error.message : String(error);
+      setInitializationError(message);
+    }
   }, [onReady, onSelect]);
 
   useEffect(() => {
@@ -46,7 +59,10 @@ export function CampusViewer({
   return (
     <div className="viewer-shell">
       <div className="cesium-viewer" ref={containerRef} aria-label="Visor 3D del campus" />
-      <CampusStatus />
+      <CampusStatus
+        support={support}
+        initializationError={initializationError}
+      />
     </div>
   );
 }

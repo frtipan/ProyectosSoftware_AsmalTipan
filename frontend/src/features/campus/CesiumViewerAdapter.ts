@@ -36,6 +36,7 @@ export class CesiumViewerAdapter {
 
     const viewer = new Viewer(container, {
       animation: false,
+      baseLayer: false,
       baseLayerPicker: false,
       fullscreenButton: false,
       geocoder: false,
@@ -47,6 +48,7 @@ export class CesiumViewerAdapter {
       navigationHelpButton: false,
       shouldAnimate: false,
     });
+    this.viewer = viewer;
 
     viewer.scene.backgroundColor = Color.fromCssColorString("#07111f");
     viewer.camera.setView({
@@ -59,6 +61,7 @@ export class CesiumViewerAdapter {
     this.setLayerVisibility(DEFAULT_CAMPUS_LAYER_STATE);
 
     const clickHandler = new ScreenSpaceEventHandler(viewer.scene.canvas);
+    this.clickHandler = clickHandler;
     clickHandler.setInputAction(
       (movement: { position: Cartesian2 }) => {
         const pickedObject = viewer.scene.pick(movement.position);
@@ -75,8 +78,6 @@ export class CesiumViewerAdapter {
       ScreenSpaceEventType.LEFT_CLICK,
     );
 
-    this.clickHandler = clickHandler;
-    this.viewer = viewer;
     return viewer;
   }
 
