@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Viewer } from "cesium";
+import type { Viewer } from "cesium";
 import { detectWebGlSupport } from "./cesiumConfig";
 import type { WebGlSupport } from "./cesiumConfig";
 import { CampusStatus } from "./CampusStatus";
@@ -46,8 +46,7 @@ export function CampusViewer({
       };
     } catch (error) {
       adapterRef.current.destroy();
-      const message =
-        error instanceof Error ? error.message : String(error);
+      const message = error instanceof Error ? error.message : String(error);
       setInitializationError(message);
     }
   }, [onReady, onSelect]);
@@ -58,7 +57,11 @@ export function CampusViewer({
 
   return (
     <div className="viewer-shell">
-      <div className="cesium-viewer" ref={containerRef} aria-label="Visor 3D del campus" />
+      <section
+        className="cesium-viewer"
+        ref={containerRef}
+        aria-label="Visor 3D del campus"
+      />
       <CampusStatus
         support={support}
         initializationError={initializationError}

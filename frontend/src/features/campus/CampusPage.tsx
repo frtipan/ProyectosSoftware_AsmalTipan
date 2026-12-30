@@ -14,7 +14,10 @@ export function CampusPage() {
     null,
   );
   const [layerState, setLayerState] = useState(DEFAULT_CAMPUS_LAYER_STATE);
-  const handleReady = useCallback((value: WebGlSupport) => setSupport(value), []);
+  const handleReady = useCallback(
+    (value: WebGlSupport) => setSupport(value),
+    [],
+  );
   const handleSelect = useCallback(
     (element: CampusElement | null) => setSelectedElement(element),
     [],
@@ -96,7 +99,9 @@ export function CampusPage() {
                 </button>
               </>
             ) : (
-              <p>Selecciona un edificio, una vía o una zona segura en el visor.</p>
+              <p>
+                Selecciona un edificio, una vía o una zona segura en el visor.
+              </p>
             )}
           </section>
         </aside>

@@ -27,10 +27,7 @@ test("toggleCampusLayer changes only the selected layer", () => {
 });
 
 test("toggleCampusLayer can independently restore a hidden layer", () => {
-  const hiddenRoads = toggleCampusLayer(
-    DEFAULT_CAMPUS_LAYER_STATE,
-    "roads",
-  );
+  const hiddenRoads = toggleCampusLayer(DEFAULT_CAMPUS_LAYER_STATE, "roads");
   const restoredRoads = toggleCampusLayer(hiddenRoads, "roads");
 
   assert.deepEqual(restoredRoads, DEFAULT_CAMPUS_LAYER_STATE);

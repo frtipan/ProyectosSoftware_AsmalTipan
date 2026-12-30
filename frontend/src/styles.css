@@ -23,10 +23,14 @@ input {
   display: grid;
   grid-template-rows: auto 1fr;
   min-height: 100vh;
-  min-height: 100dvh;
   background:
-    radial-gradient(circle at 10% 0%, #173457 0, transparent 34rem),
-    #07111f;
+    radial-gradient(circle at 10% 0%, #173457 0, transparent 34rem), #07111f;
+}
+
+@supports (min-height: 100dvh) {
+  .campus-page {
+    min-height: 100dvh;
+  }
 }
 
 .app-header {

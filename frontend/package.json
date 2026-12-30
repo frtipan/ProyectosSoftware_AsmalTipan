@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run typecheck && vite build",
+    "format:check": "biome check --linter-enabled=false --assist-enabled=false src tests",
+    "lint": "biome lint src tests",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/unit"
+    "test": "node --experimental-strip-types --test tests/unit",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@cesium/engine": "^18.0.0",
@@ -17,6 +20,7 @@
     "react-dom": "^19.1.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^5.0.2",

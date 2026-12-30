@@ -19,11 +19,11 @@ y navegador, y el usuario solicitó tareas de pruebas.
 **Purpose**: Preparar la estructura mínima para el incremento de campus 3D sin
 implementar todavía telemetría, simulaciones o rutas.
 
-- [ ] T001 Crear la estructura de Iteración 1 en `frontend/src/features/campus/`, `frontend/src/services/`, `frontend/src/state/`, `frontend/tests/` y `backend/app/api/v1/`, `backend/app/models/`, `backend/app/schemas/`, `backend/app/services/`, `backend/tests/`
+- [X] T001 Crear la estructura de Iteración 1 en `frontend/src/features/campus/`, `frontend/src/services/`, `frontend/src/state/`, `frontend/tests/` y `backend/app/api/v1/`, `backend/app/models/`, `backend/app/schemas/`, `backend/app/services/`, `backend/tests/`
 - [X] T002 [P] Inicializar la aplicación frontend TypeScript con React y CesiumJS en `frontend/package.json`, `frontend/src/main.tsx` y `frontend/src/app/App.tsx`
-- [ ] T003 [P] Configurar el backend FastAPI y el prefijo `/api/v1` en `backend/app/main.py` y `backend/app/api/v1/router.py`
-- [ ] T004 [P] Configurar linting, formateo y comprobaciones de tipos para frontend y backend en `frontend/package.json`, `frontend/tsconfig.json`, `backend/pyproject.toml` y `backend/tests/`
-- [ ] T005 [P] Documentar las variables de entorno de Cesium, GeoServer, PostGIS y API en `frontend/.env.example`, `backend/.env.example` y `docs/iteracion-1-campus.md`
+- [X] T003 [P] Configurar el backend FastAPI y el prefijo `/api/v1` en `backend/app/main.py` y `backend/app/api/v1/router.py`
+- [X] T004 [P] Configurar linting, formateo y comprobaciones de tipos para frontend y backend en `frontend/package.json`, `frontend/tsconfig.json`, `backend/pyproject.toml` y `backend/tests/`
+- [X] T005 [P] Documentar las variables de entorno de Cesium, GeoServer, PostGIS y API en `frontend/.env.example`, `backend/.env.example` y `docs/iteracion-1-campus.md`
 
 ---
 
@@ -37,9 +37,9 @@ experiencia 3D.
 - [ ] T006 Definir la entidad `CampusElement` en `backend/app/models/campus_element.py` con los campos `id`, `kind`, `name`, `code`, `geometry`, `properties` y `active`; `kind`, `name` y una geometría válida son obligatorios
 - [ ] T007 Definir los esquemas de respuesta GeoJSON de elementos del campus en `backend/app/schemas/campus.py`, exponiendo las geometrías públicas en EPSG:4326
 - [ ] T008 [P] Crear la migración PostGIS para `CampusElement` en `backend/migrations/versions/001_create_campus_elements.py`, incluyendo una restricción espacial para geometrías válidas y el índice espacial requerido
-- [ ] T009 [P] Crear el catálogo inicial de tipos físicos del campus en `backend/app/services/campus_catalog.py` para edificios, aulas, laboratorios, pasillos, gradas, vías, accesos, salidas y zonas seguras
+- [X] T009 [P] Crear el catálogo inicial de tipos físicos del campus en `backend/app/services/campus_catalog.py` para edificios, aulas, laboratorios, pasillos, gradas, vías, accesos, salidas y zonas seguras
 - [ ] T010 Implementar la configuración de CRS institucional y transformación a EPSG:4326 en `backend/app/core/spatial.py`
-- [ ] T011 [P] Configurar el adaptador de cliente API del frontend en `frontend/src/services/apiClient.ts` para errores explícitos y respuestas GeoJSON
+- [X] T011 [P] Configurar el adaptador de cliente API del frontend en `frontend/src/services/apiClient.ts` para errores explícitos y respuestas GeoJSON
 - [X] T012 [P] Configurar la base Cesium en `frontend/src/features/campus/cesiumConfig.ts`, incluyendo `CESIUM_BASE_URL` y detección de WebGL/WebGL2
 
 **Checkpoint**: La base de datos, el contrato espacial, el catálogo y los

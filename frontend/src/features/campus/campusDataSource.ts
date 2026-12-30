@@ -1,11 +1,5 @@
-import {
-  Cartesian3,
-  Color,
-  HeightReference,
-  PolygonHierarchy,
-  Viewer,
-} from "cesium";
-import type { Entity } from "cesium";
+import { Cartesian3, Color, HeightReference, PolygonHierarchy } from "cesium";
+import type { Entity, Viewer } from "cesium";
 
 export const CAMPUS_LAYER_IDS = ["buildings", "roads", "safe-zones"] as const;
 
@@ -35,14 +29,7 @@ const CAMPUS_POLYGONS: CampusPolygon[] = [
     layerId: "buildings",
     properties: { origen: "Dataset demostrativo local" },
     coordinates: [
-      -78.442,
-      -0.312,
-      -78.4412,
-      -0.312,
-      -78.4412,
-      -0.3113,
-      -78.442,
-      -0.3113,
+      -78.442, -0.312, -78.4412, -0.312, -78.4412, -0.3113, -78.442, -0.3113,
     ],
     height: 28,
     color: Color.fromCssColorString("#4b8bc4"),
@@ -55,14 +42,7 @@ const CAMPUS_POLYGONS: CampusPolygon[] = [
     layerId: "buildings",
     properties: { origen: "Dataset demostrativo local" },
     coordinates: [
-      -78.4407,
-      -0.313,
-      -78.4398,
-      -0.313,
-      -78.4398,
-      -0.3123,
-      -78.4407,
-      -0.3123,
+      -78.4407, -0.313, -78.4398, -0.313, -78.4398, -0.3123, -78.4407, -0.3123,
     ],
     height: 20,
     color: Color.fromCssColorString("#6b78bd"),
@@ -75,13 +55,7 @@ const CAMPUS_POLYGONS: CampusPolygon[] = [
     layerId: "safe-zones",
     properties: { origen: "Dataset demostrativo local" },
     coordinates: [
-      -78.4423,
-      -0.3105,
-      -78.4409,
-      -0.3105,
-      -78.4409,
-      -0.3097,
-      -78.4423,
+      -78.4423, -0.3105, -78.4409, -0.3105, -78.4409, -0.3097, -78.4423,
       -0.3097,
     ],
     height: 0,
@@ -101,12 +75,7 @@ const CAMPUS_ROADS: Array<
     kind: "road",
     layerId: "roads",
     properties: { origen: "Dataset demostrativo local" },
-    coordinates: [
-      -78.443,
-      -0.3137,
-      -78.439,
-      -0.3137,
-    ],
+    coordinates: [-78.443, -0.3137, -78.439, -0.3137],
   },
   {
     id: "campus-road-east",
@@ -115,12 +84,7 @@ const CAMPUS_ROADS: Array<
     kind: "road",
     layerId: "roads",
     properties: { origen: "Dataset demostrativo local" },
-    coordinates: [
-      -78.4394,
-      -0.3142,
-      -78.4394,
-      -0.3094,
-    ],
+    coordinates: [-78.4394, -0.3142, -78.4394, -0.3094],
   },
 ];
 
@@ -144,7 +108,9 @@ export function addCampusDemoElements(viewer: Viewer): CampusDemoElements {
       name: element.name,
       polygon: {
         hierarchy: new PolygonHierarchy(positions),
-        material: element.color.withAlpha(element.kind === "building" ? 0.82 : 0.45),
+        material: element.color.withAlpha(
+          element.kind === "building" ? 0.82 : 0.45,
+        ),
         height: 0,
         extrudedHeight: element.height,
         outline: true,

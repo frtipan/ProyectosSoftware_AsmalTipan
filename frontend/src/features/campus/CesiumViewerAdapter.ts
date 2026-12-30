@@ -62,21 +62,18 @@ export class CesiumViewerAdapter {
 
     const clickHandler = new ScreenSpaceEventHandler(viewer.scene.canvas);
     this.clickHandler = clickHandler;
-    clickHandler.setInputAction(
-      (movement: { position: Cartesian2 }) => {
-        const pickedObject = viewer.scene.pick(movement.position);
-        const pickedId =
-          pickedObject && "id" in pickedObject ? pickedObject.id : undefined;
-        const entity =
-          pickedId instanceof Entity
-            ? pickedId
-            : typeof pickedId === "string"
-              ? viewer.entities.getById(pickedId)
-              : undefined;
-        onSelect(getCampusElementFromPickedEntity(entity, this.elementsById));
-      },
-      ScreenSpaceEventType.LEFT_CLICK,
-    );
+    clickHandler.setInputAction((movement: { position: Cartesian2 }) => {
+      const pickedObject = viewer.scene.pick(movement.position);
+      const pickedId =
+        pickedObject && "id" in pickedObject ? pickedObject.id : undefined;
+      const entity =
+        pickedId instanceof Entity
+          ? pickedId
+          : typeof pickedId === "string"
+            ? viewer.entities.getById(pickedId)
+            : undefined;
+      onSelect(getCampusElementFromPickedEntity(entity, this.elementsById));
+    }, ScreenSpaceEventType.LEFT_CLICK);
 
     return viewer;
   }
